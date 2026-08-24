@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>مهدی هیلا | منوی واقعیت افزوده</title>
+<meta name="description" content="فست فود مهدی هیلا، شعبه منظریه تبریز - مشاهده منو در واقعیت افزوده">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<style>
+  :root{
+    --red: #B21414;
+    --red-light: #E23636;
+    --gold: #C9A24B;
+    --gold-light: #E8C97A;
+    --bg: #0a0605;
+    --ink: #F5EFE4;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background: radial-gradient(120% 60% at 50% 0%, #1a0e0c 0%, var(--bg) 55%, #030201 100%);
+    font-family:'Vazirmatn', sans-serif;
+    color:var(--ink);
+    -webkit-user-select:none; user-select:none;
+  }
+  .bg-pattern{
+    position:fixed; inset:0; z-index:0; opacity:.28; pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(226,54,54,.5) 0, transparent 60%),
+      radial-gradient(1px 1px at 80% 20%, rgba(201,162,75,.4) 0, transparent 60%),
+      radial-gradient(1px 1px at 60% 75%, rgba(226,54,54,.4) 0, transparent 60%),
+      radial-gradient(1px 1px at 30% 88%, rgba(201,162,75,.3) 0, transparent 60%),
+      radial-gradient(1px 1px at 90% 65%, rgba(226,54,54,.3) 0, transparent 60%);
+  }
+
+  .stage{
+    position:relative; z-index:1;
+    max-width:480px; margin:0 auto;
+    display:flex; flex-direction:column; align-items:center;
+    padding: 4vh 5vw 4vh;
+    gap:20px;
+  }
+
+  .header{ text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; animation: fadeDown .8s ease both; }
+  .header .logo-img{ width:78px; height:auto; filter: drop-shadow(0 4px 14px rgba(178,20,20,.35)); }
+  .header .name{ font-size: clamp(20px, 6vw, 26px); font-weight:800; color: var(--ink); }
+  .header .tagline{ font-size: clamp(11px, 3vw, 12.5px); color: rgba(245,239,228,.5); }
+  .header .rule{ width:60px; height:1px; margin-top:2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity:.6; }
+
+  .mv-wrap{
+    position:relative; width:100%; height: min(46vh, 420px);
+    border-radius: 20px;
+    background: linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+    border: 1px solid rgba(201,162,75,.18);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
+    animation: fadeIn 1s ease .1s both;
+    flex-shrink:0;
+  }
+  .mv-corner{ position:absolute; width:16px; height:16px; opacity:.5; z-index:3; pointer-events:none; }
+  .mv-corner svg{ width:100%; height:100%; }
+  .mv-corner.tl{ top:10px; left:10px; } .mv-corner.tr{ top:10px; right:10px; transform:scaleX(-1); }
+  .mv-corner.bl{ bottom:10px; left:10px; transform:scaleY(-1); } .mv-corner.br{ bottom:10px; right:10px; transform:scale(-1,-1); }
+
+  model-viewer{ width:100%; height:100%; --poster-color: transparent; background: transparent; position:relative; z-index:1; }
+  model-viewer::part(default-ar-button){ display:none; }
+
+  .mv-loading{
+    position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    background: radial-gradient(80% 60% at 50% 45%, rgba(26,14,12,.5), rgba(10,6,5,.85)); transition: opacity .5s ease;
+  }
+  .mv-loading.hide{ opacity:0; pointer-events:none; }
+  .mv-loading .ring{ width:32px; height:32px; border-radius:50%; border: 2px solid rgba(201,162,75,.2); border-top-color: var(--gold-light); animation: rotate .9s linear infinite; }
+  .mv-loading .txt{ font-size:11px; color:rgba(245,239,228,.5); }
+
+  .hint{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:5;
+    font-size:10px; color:rgba(245,239,228,.4);
+    background: rgba(10,6,5,.55); backdrop-filter: blur(6px);
+    padding:4px 11px; border-radius:999px; border:1px solid rgba(255,255,255,.06);
+    white-space:nowrap; opacity:0; animation: fadeIn .8s ease 1.4s both;
+  }
+  .replay-btn{
+    position:absolute; bottom:10px; left:10px; z-index:5;
+    display:flex; align-items:center; gap:5px;
+    padding:7px 13px; border-radius:999px; border:1px solid rgba(201,162,75,.4);
+    background: rgba(10,6,5,.7); backdrop-filter: blur(6px);
+    color: rgba(245,239,228,.7); font-family:'Vazirmatn',sans-serif; font-size:10.5px;
+    cursor:pointer;
+  }
+  .replay-btn svg{ width:12px; height:12px; }
+
+  .ar-cta-zone{ position:relative; width:100%; display:flex; justify-content:center; padding-top:4px; }
+
+  #ar-button{
+    position:relative; z-index:5;
+    display:flex; align-items:center; gap:8px;
+    padding:13px 26px; border-radius:999px; border:1px solid rgba(226,54,54,.6);
+    background: linear-gradient(155deg, rgba(24,10,9,.97), rgba(10,5,4,.99));
+    color: #ff8a7a; font-family:'Vazirmatn',sans-serif; font-size:13.5px; font-weight:600;
+    box-shadow: 0 8px 20px -6px rgba(0,0,0,.7), 0 0 22px -6px rgba(226,54,54,.45);
+    cursor:pointer; white-space:nowrap;
+    transition: transform .15s ease;
+  }
+  #ar-button svg.icon{ width:16px; height:16px; flex-shrink:0; }
+  #ar-button:active{ transform: scale(.95); }
+  #ar-button.pulse{ animation: pulseGlow 2s ease-in-out infinite; }
+
+  .point-hand{
+    position:absolute; z-index:6; pointer-events:none;
+    right: calc(50% - 108px); bottom:-6px;
+    width:46px; height:46px;
+    animation: pointBounce 1.4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.5));
+  }
+  .point-hand svg{ width:100%; height:100%; }
+  .point-arrow{
+    position:absolute; z-index:6; pointer-events:none;
+    left: calc(50% - 118px); top:-38px;
+    width:60px; height:44px;
+    animation: arrowNudge 1.4s ease-in-out infinite;
+  }
+  .point-arrow svg{ width:100%; height:100%; }
+
+  .info-card{
+    width:100%; border-radius:18px; padding:18px 18px 16px;
+    background: linear-gradient(155deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+    border:1px solid rgba(201,162,75,.16);
+    display:flex; flex-direction:column; gap:13px;
+    animation: fadeUp .8s ease .15s both;
+  }
+  .info-row{ display:flex; align-items:flex-start; gap:11px; }
+  .info-row .ic{ width:34px; height:34px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background: rgba(226,54,54,.08); border:1px solid rgba(226,54,54,.25); }
+  .info-row .ic svg{ width:16px; height:16px; }
+  .info-row .txt{ display:flex; flex-direction:column; gap:2px; padding-top:2px; }
+  .info-row .label{ font-size:10.5px; color: rgba(245,239,228,.42); }
+  .info-row .value{ font-size:13px; color: var(--ink); line-height:1.7; }
+  .info-row .value.ltr{ direction:ltr; text-align:right; unicode-bidi:plaintext; }
+  .info-row a.value{ color: #ff8a7a; text-decoration:none; }
+  .info-divider{ height:1px; background: linear-gradient(90deg, transparent, rgba(201,162,75,.18), transparent); }
+
+  .footer{ width:100%; display:flex; flex-direction:column; align-items:center; gap:11px; animation: fadeUp .8s ease .2s both; }
+  .footer .prompt{ font-size:12px; color:rgba(245,239,228,.5); }
+  .platforms{ display:flex; align-items:flex-end; justify-content:center; gap:13px; flex-wrap:wrap; }
+  .plat{ display:flex; flex-direction:column; align-items:center; gap:6px; text-decoration:none; color:inherit; }
+  .plat .circle{
+    width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(155deg, #1c0f0d, #0a0504); border:1px solid rgba(201,162,75,.45);
+    box-shadow: 0 6px 18px -6px rgba(0,0,0,.8); transition: transform .15s ease;
+  }
+  .plat:active .circle{ transform: scale(.92); }
+  .plat.primary .circle{ width:60px; height:60px; border-color: #ff8a7a; box-shadow: 0 8px 22px -6px rgba(0,0,0,.85), 0 0 20px -4px rgba(226,54,54,.45); }
+  .plat .circle svg{ width:20px; height:20px; } .plat.primary .circle svg{ width:25px; height:25px; }
+  .plat .label{ font-size:9.5px; color:rgba(245,239,228,.55); } .plat.primary .label{ color:#ff8a7a; font-weight:500; }
+
+  .ar-onboard{
+    position:fixed; inset:0; z-index:50; background: rgba(4,2,1,.92); backdrop-filter: blur(10px);
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding: 8vh 8vw; text-align:center; gap:20px;
+  }
+  .ar-onboard.show{ display:flex; animation: fadeIn .25s ease both; }
+  .ar-onboard .icon-scan{ width:72px; height:72px; position:relative; }
+  .ar-onboard .icon-scan svg{ width:100%; height:100%; }
+  .ar-onboard .scan-line{
+    position:absolute; left:8%; right:8%; height:2px;
+    background: linear-gradient(90deg, transparent, #ff8a7a, transparent);
+    box-shadow: 0 0 12px 1px #ff8a7a;
+    animation: scanMove 1.8s ease-in-out infinite;
+  }
+  .ar-onboard h3{ font-size:15.5px; font-weight:600; margin:0; color:var(--ink); }
+  .ar-onboard p{ font-size:12.5px; line-height:1.85; color:rgba(245,239,228,.6); margin:0; max-width:290px; }
+  .ar-onboard .tip{ font-size:11px; color: var(--gold-light); background: rgba(201,162,75,.08); border:1px solid rgba(201,162,75,.25); border-radius:12px; padding:8px 13px; max-width:270px; line-height:1.7; }
+  .ar-onboard .go-btn{ margin-top:4px; font-size:13px; font-weight:600; color:#fff; background: linear-gradient(90deg, var(--red-light), var(--red)); padding:11px 32px; border-radius:999px; border:none; box-shadow: 0 8px 20px -6px rgba(226,54,54,.5); cursor:pointer; }
+  .ar-onboard .skip{ font-size:11px; color: rgba(245,239,228,.4); text-decoration:underline; background:none; border:none; cursor:pointer; font-family:inherit; }
+
+  @keyframes fadeDown{ from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  @keyframes rotate{ to{ transform:rotate(360deg); } }
+  @keyframes scanMove{ 0%,100%{ top:15%; opacity:0; } 15%{opacity:1;} 50%{ top:80%; opacity:1; } 85%{opacity:1;} }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow: 0 8px 20px -6px rgba(0,0,0,.7), 0 0 22px -6px rgba(226,54,54,.45); }
+    50%{ box-shadow: 0 8px 24px -6px rgba(0,0,0,.7), 0 0 32px -2px rgba(226,54,54,.75); }
+  }
+  @keyframes pointBounce{
+    0%,100%{ transform: translate(0,0) rotate(-8deg); }
+    50%{ transform: translate(-4px,-7px) rotate(-14deg); }
+  }
+  @keyframes arrowNudge{
+    0%,100%{ transform: translate(0,0); opacity:.85; }
+    50%{ transform: translate(6px,6px); opacity:1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ar-onboard .scan-line{ animation: none; top:50%; }
+    #ar-button.pulse{ animation: none; }
+    .point-hand, .point-arrow{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<div class="stage">
+
+  <div class="header">
+    <img class="logo-img" src="assets/logo.png" alt="مهدی هیلا">
+    <div class="name">مهدی هیلا</div>
+    <div class="tagline">فست فود &middot; شعبه منظریه، تبریز</div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="mv-wrap" id="mv-wrap">
+    <span class="mv-corner tl"><svg viewBox="0 0 24 24"><path d="M2 2 L2 10 M2 2 L10 2" stroke="#C9A24B" stroke-width="1.4" fill="none"/></svg></span>
+    <span class="mv-corner tr"><svg viewBox="0 0 24 24"><path d="M2 2 L2 10 M2 2 L10 2" stroke="#C9A24B" stroke-width="1.4" fill="none"/></svg></span>
+    <span class="mv-corner bl"><svg viewBox="0 0 24 24"><path d="M2 2 L2 10 M2 2 L10 2" stroke="#C9A24B" stroke-width="1.4" fill="none"/></svg></span>
+    <span class="mv-corner br"><svg viewBox="0 0 24 24"><path d="M2 2 L2 10 M2 2 L10 2" stroke="#C9A24B" stroke-width="1.4" fill="none"/></svg></span>
+
+    <div class="hint">برای چرخش، بکش</div>
+
+    <model-viewer
+      id="mv"
+      src="assets/menu.glb"
+      alt="منوی سه‌بعدی مهدی هیلا"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-scale="fixed"
+      ar-placement="floor"
+      camera-controls
+      camera-orbit="15deg 78deg 0.9m"
+      min-camera-orbit="auto 50deg auto"
+      max-camera-orbit="auto 100deg auto"
+      field-of-view="30deg"
+      shadow-intensity="0.9"
+      shadow-softness="0.8"
+      exposure="1.05"
+      environment-image="neutral"
+      interaction-prompt="none"
+      animation-name="front_cover_open"
+      autoplay
+      loading="eager"
+      reveal="auto">
+    </model-viewer>
+
+    <div class="mv-loading" id="mv-loading">
+      <div class="ring"></div>
+      <div class="txt">در حال آماده‌سازی منو…</div>
+    </div>
+
+    <button class="replay-btn" id="replay-btn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6M20 20v-6h-6" stroke="#E8C97A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14a8 8 0 0014.5 3.5M19 10A8 8 0 004.5 6.5" stroke="#E8C97A" stroke-width="1.8" stroke-linecap="round"/></svg>
+      پخش دوباره
+    </button>
+  </div>
+
+  <div class="ar-cta-zone">
+    <button id="ar-button" class="pulse">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.2" stroke="#ff8a7a" stroke-width="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.2" stroke="#ff8a7a" stroke-width="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.2" stroke="#ff8a7a" stroke-width="1.4"/><path d="M14 17.5h7M17.5 14v7" stroke="#ff8a7a" stroke-width="1.4" stroke-linecap="round"/></svg>
+      مشاهده منو در واقعیت افزوده
+    </button>
+    <div class="point-hand">
+      <svg viewBox="0 0 60 60" fill="none">
+        <path d="M22 34 L22 15 a4 4 0 0 1 8 0 v13 M30 28 v-16 a4 4 0 0 1 8 0 v16 M38 28 v-12 a4 4 0 0 1 8 0 v18 c0 9 -6 16 -15 16 h-4 c-6 0 -9 -3 -12 -8 l-6 -10 a3.2 3.2 0 0 1 5.4 -3.4 L20 34"
+          fill="#E8C97A" stroke="#8A6F2F" stroke-width="1.2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="point-arrow">
+      <svg viewBox="0 0 60 44" fill="none">
+        <path d="M4 6 C22 4 40 16 50 34" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path d="M42 30 L51 36 L47 25" stroke="#ff8a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#ff8a7a" stroke-width="1.4"/><circle cx="12" cy="12" r="4" stroke="#ff8a7a" stroke-width="1.4"/><circle cx="17.2" cy="6.8" r="1" fill="#ff8a7a"/></svg></span>
+      <span class="txt"><span class="label">اینستاگرام</span><a class="value ltr" href="https://instagram.com/mehdihila_fastfood" target="_blank" rel="noopener">@mehdihila_fastfood</a></span>
+    </div>
+    <div class="info-divider"></div>
+    <div class="info-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2C10.5 20 4 13.5 4 6a2 2 0 0 1 1-2z" stroke="#ff8a7a" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+      <span class="txt"><span class="label">تماس / سفارش</span><a class="value ltr" href="tel:+984134771000">041 3477 1000</a></span>
+    </div>
+    <div class="info-divider"></div>
+    <div class="info-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h11" stroke="#ff8a7a" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span class="txt"><span class="label">وب‌سایت</span><a class="value ltr" href="https://mehdihila.com" target="_blank" rel="noopener">mehdihila.com</a></span>
+    </div>
+    <div class="info-divider"></div>
+    <div class="info-row">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" stroke="#ff8a7a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.4" stroke="#ff8a7a" stroke-width="1.3"/></svg></span>
+      <span class="txt">
+        <span class="label">آدرس (شعبه منظریه)</span>
+        <span class="value">تبریز، چهارراه ابوریحان، بالاتر از میدان منظریه</span>
+        <a class="value" style="color:var(--gold-light); margin-top:3px; display:inline-flex; align-items:center; gap:4px;" href="https://neshan.org/maps/places/667d15da3013153093831860108b6fa6" target="_blank" rel="noopener">
+          مشاهده در نشان
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="transform:scaleX(-1)"><path d="M7 17L17 7M17 7H9M17 7v8" stroke="#E8C97A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="prompt">عضویت و ارتباط</div>
+    <div class="platforms">
+      <a class="plat" href="tel:+984134771000">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2C10.5 20 4 13.5 4 6a2 2 0 0 1 1-2z" stroke="#E8C97A" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+        <span class="label">تماس</span>
+      </a>
+      <a class="plat" href="https://neshan.org/maps/places/667d15da3013153093831860108b6fa6" target="_blank" rel="noopener">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z" stroke="#E8C97A" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.2" stroke="#E8C97A" stroke-width="1.3"/></svg></span>
+        <span class="label">مسیریابی</span>
+      </a>
+      <a class="plat" href="https://mehdihila.com" target="_blank" rel="noopener">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h11" stroke="#E8C97A" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <span class="label">وب‌سایت</span>
+      </a>
+      <a class="plat primary" href="https://instagram.com/mehdihila_fastfood" target="_blank" rel="noopener">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#ff8a7a" stroke-width="1.4"/><circle cx="12" cy="12" r="4" stroke="#ff8a7a" stroke-width="1.4"/><circle cx="17.2" cy="6.8" r="1" fill="#ff8a7a"/></svg></span>
+        <span class="label">اینستاگرام</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<div class="ar-onboard" id="ar-onboard">
+  <div class="icon-scan">
+    <svg viewBox="0 0 76 76" fill="none">
+      <rect x="6" y="6" width="64" height="64" rx="10" stroke="#C9A24B" stroke-width="1.4" opacity=".55"/>
+      <path d="M6 22 L6 10 A4 4 0 0 1 10 6 L22 6" stroke="#E8C97A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M70 22 L70 10 A4 4 0 0 0 66 6 L54 6" stroke="#E8C97A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M6 54 L6 66 A4 4 0 0 0 10 70 L22 70" stroke="#E8C97A" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M70 54 L70 66 A4 4 0 0 1 66 70 L54 70" stroke="#E8C97A" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="scan-line"></div>
+  </div>
+  <h3>گوشی رو آروم روی یک سطح صاف بگیر</h3>
+  <p>میز یا هر سطح روشن مناسبه. چند ثانیه دوربین رو آروم حرکت بده تا سطح شناسایی بشه، بعد منو جلوی چشمت باز می‌شه.</p>
+  <div class="tip">💡 نور بیشتر = شناسایی سریع‌تر</div>
+  <button class="go-btn" id="go-ar-btn">شروع کن</button>
+  <button class="skip" id="skip-onboard-btn">دیگه نشون نده</button>
+</div>
+
+<script>
+  const mv = document.getElementById('mv');
+  const arBtn = document.getElementById('ar-button');
+  const onboard = document.getElementById('ar-onboard');
+  const goArBtn = document.getElementById('go-ar-btn');
+  const skipBtn = document.getElementById('skip-onboard-btn');
+  const loadingEl = document.getElementById('mv-loading');
+  const replayBtn = document.getElementById('replay-btn');
+
+  mv.addEventListener('load', () => {
+    loadingEl.classList.add('hide');
+  });
+  setTimeout(() => loadingEl.classList.add('hide'), 3500);
+
+  replayBtn.addEventListener('click', () => {
+    try {
+      mv.currentTime = 0;
+      mv.play();
+    } catch(e) {}
+  });
+
+  function shouldSkipOnboard(){
+    try { return localStorage.getItem('mehdihila_ar_onboard_skip') === '1'; } catch(e){ return false; }
+  }
+  function setSkipOnboard(){
+    try { localStorage.setItem('mehdihila_ar_onboard_skip', '1'); } catch(e){}
+  }
+
+  arBtn.addEventListener('click', () => {
+    arBtn.classList.remove('pulse');
+    if (shouldSkipOnboard()) { mv.activateAR(); }
+    else { onboard.classList.add('show'); }
+  });
+  goArBtn.addEventListener('click', () => { onboard.classList.remove('show'); mv.activateAR(); });
+  skipBtn.addEventListener('click', () => { setSkipOnboard(); onboard.classList.remove('show'); mv.activateAR(); });
+</script>
+
+</body>
+</html>
